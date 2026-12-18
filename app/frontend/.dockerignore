@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.gitignore
+Dockerfile*
+.dockerignore
+.env*
+*.log
+*.pem
+*.key
+.vscode/
+.idea/
+coverage/
+.DS_Store

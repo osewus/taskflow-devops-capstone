@@ -1,8 +1,32 @@
+# Node.js dependencies
 node_modules/
+
+# Build output
 dist/
+build/
+
+# Testing and coverage
 coverage/
+.nyc_output/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.kubeconfig
+kubeconfig
+
+# Logs
 *.log
+logs/
+npm-debug.log*
+
+# Database backups
+*.dump
+*.backup
+backups/
 
 # Terraform
 .terraform/
@@ -12,9 +36,18 @@ coverage/
 tfplan
 plan.txt
 backend.hcl
-terraform.tfvars
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
 crash.log
+crash.*.log
 
-.DS_Store
-.idea/
+# IDE and operating system files
 .vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp

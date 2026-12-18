@@ -1,0 +1,104 @@
+name: TaskFlow CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: TaskFlow Quality Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            app/backend/package-lock.json
+            app/frontend/package-lock.json
+
+      - name: Backend dependencies, lint and tests
+        working-directory: app/backend
+        run: |
+          npm ci
+          npm run lint
+          LOG_LEVEL=error npm test
+
+      - name: Frontend dependencies and build
+        working-directory: app/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/install-tools.sh
+          bash -n scripts/smoke-test.sh
+          bash -n scripts/load-test.sh
+
+      - name: Generate temporary database password
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Install Trivy
+        run: |
+          curl -fsSL https://aquasecurity.github.io/trivy-repo/deb/public.key |
+            gpg --dearmor |
+            sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" |
+            sudo tee /etc/apt/sources.list.d/trivy.list
+
+          sudo apt-get update
+          sudo apt-get install -y trivy
+
+      - name: Scan container images
+        run: |
+          failed=0
+
+          trivy image --scanners vuln --severity CRITICAL \
+            --exit-code 1 --timeout 10m \
+            taskflow-backend:v1.0.1 || failed=1
+
+          trivy image --scanners vuln --severity CRITICAL \
+            --exit-code 1 --timeout 10m \
+            taskflow-frontend:v1.0.0 || failed=1
+
+          exit "$failed"
+
+      - name: Start application
+        run: docker compose up -d --no-build --wait --wait-timeout 180
+
+      - name: Run smoke tests
+        run: ./scripts/smoke-test.sh
+
+      - name: Run load test
+        run: ./scripts/load-test.sh http://localhost:8080 normal 10
+
+      - name: Clean up
+        if: always()
+        run: |
+          if [[ -n "${POSTGRES_PASSWORD:-}" ]]; then
+            docker compose down -v
+          fi
