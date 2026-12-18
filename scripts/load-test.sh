@@ -97,4 +97,3 @@ if [[ "$MODE" == "normal" && "$FAILED" -gt 0 ]]; then
 fi
 
 echo "Load test completed."
-

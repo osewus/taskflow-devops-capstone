@@ -249,4 +249,3 @@ tflint --version
 trivy --version
 
 echo "All required tools are installed."
-

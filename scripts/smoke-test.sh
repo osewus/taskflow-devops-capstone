@@ -29,4 +29,3 @@ curl -fsS --max-time 10 "$BASE_URL/api/tasks" |
 echo "PASS: Database query successful"
 
 echo "All smoke tests passed successfully."
-
