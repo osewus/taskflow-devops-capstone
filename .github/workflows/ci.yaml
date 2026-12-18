@@ -59,7 +59,7 @@ jobs:
         run: docker compose config --quiet
 
       - name: Build Docker images
-        run: docker compose build
+        run: docker compose build --pull
 
       - name: Install Trivy
         run: |
