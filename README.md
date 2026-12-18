@@ -1,3 +1,45 @@
+## Selected Deployment Path — Path B
+
+This project adopts Path B, using a local Kubernetes cluster provisioned on Ubuntu 24.04 through WSL2. The cluster will consist of one control plane node and two worker nodes using k3d and k3s.
+
+Path B was selected to eliminate cloud infrastructure costs while providing practical experience in Kubernetes administration, infrastructure automation, container orchestration, GitOps and observability.
+
+### Technology Stack
+
+| Component | Technology |
+|---|---|
+| Operating environment | Ubuntu 24.04 LTS (WSL2) |
+| Containerisation | Docker and Docker Compose |
+| Kubernetes | k3d / k3s |
+| Cluster topology | One control plane and two worker nodes |
+| Image registry | GitHub Container Registry (GHCR) |
+| Ingress controller | Traefik |
+| Database | PostgreSQL 16 with persistent storage |
+| Infrastructure as Code | Terraform |
+| Continuous integration | GitHub Actions |
+| Continuous deployment | Argo CD |
+| Kubernetes configuration | Kustomize |
+| Metrics and dashboards | Prometheus and Grafana |
+| Centralised logging | Loki |
+| Distributed tracing | OpenTelemetry and Tempo |
+
+## Git Branching and Pull Request
+
+The project follows a feature branch workflow, with `main` serving as the protected and stable branch.
+
+All changes will be developed in dedicated feature, fix or documentation branches and integrated into `main` through pull requests.
+
+### Commit Convention
+
+The project adopts the Conventional Commits standard, using prefixes such as `feat`, `fix`, `docs`, `chore`, `ci` and `refactor`.
+
+### Pull Request Policy
+
+All changes to `main` must pass the required CI checks before merging. Direct pushes and force pushes will be prohibited, and all infrastructure, deployment and observability configurations will be maintained in Git. Sensitive credentials and secrets must never be committed to the repository.
+
+
+
+
 # TaskFlow — Capstone Project
 
 Welcome to your capstone! 🎉
